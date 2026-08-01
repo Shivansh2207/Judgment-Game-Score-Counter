@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Judgment Scorekeeper",
+    "slug": "judgment-scorekeeper",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "judgmentscorekeeper",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.judgmentscorekeeper.app"
+    },
+    "android": {
+      "package": "com.judgmentscorekeeper.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#6759FF"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-splash-screen",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

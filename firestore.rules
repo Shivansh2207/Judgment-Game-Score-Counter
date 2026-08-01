@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function isGameMember(gameId) { return signedIn() && exists(/databases/$(database)/documents/games/$(gameId)/members/$(request.auth.uid)); }
+    function isGameHost(gameId) { return signedIn() && get(/databases/$(database)/documents/games/$(gameId)).data.hostUid == request.auth.uid; }
+    function validConfirmation(uid) {
+      return request.resource.data.uid == uid
+        && request.resource.data.decision in ['confirmed', 'disputed']
+        && request.resource.data.keys().hasOnly(['uid', 'decision', 'reason', 'submittedAt', 'updatedAt']);
+    }
+
+    match /users/{uid} {
+      allow read: if isSelf(uid);
+      allow create: if false;
+      allow update: if isSelf(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['themePreference', 'updatedAt'])
+        && request.resource.data.themePreference in ['light', 'dark', 'system'];
+      allow delete: if false;
+
+      match /gameRefs/{gameId} { allow read: if isSelf(uid); allow write: if false; }
+      match /ratingHistory/{gameId} { allow read: if isSelf(uid); allow write: if false; }
+    }
+
+    match /publicProfiles/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /usernames/{username} {
+      allow read, write: if false;
+    }
+
+    match /games/{gameId} {
+      allow read: if isGameMember(gameId);
+      allow write: if false;
+
+      match /members/{uid} {
+        allow read: if isGameMember(gameId);
+        allow write: if false;
+      }
+      match /players/{playerId} {
+        allow read: if isGameMember(gameId);
+        allow write: if false;
+      }
+      match /rounds/{roundId} {
+        allow read: if isGameMember(gameId);
+        allow write: if false;
+      }
+      match /operations/{operationId} {
+        allow read: if isGameHost(gameId);
+        allow write: if false;
+      }
+      match /drafts/{uid} {
+        allow read: if isSelf(uid) && isGameHost(gameId);
+        allow create, update: if isSelf(uid) && isGameHost(gameId)
+          && request.resource.data.keys().hasOnly(['gameId', 'phase', 'judgments', 'results', 'operationId', 'gameVersion', 'updatedAt', 'queued']);
+        allow delete: if isSelf(uid) && isGameHost(gameId);
+      }
+      match /confirmations/{uid} {
+        allow read: if isGameMember(gameId);
+        allow create, update: if isSelf(uid) && isGameMember(gameId) && validConfirmation(uid);
+        allow delete: if false;
+      }
+    }
+
+    match /gameCodes/{code} {
+      allow get: if signedIn();
+      allow list, create, update, delete: if false;
+    }
+
+    match /leaderboards/{boardId} {
+      allow read: if signedIn();
+      allow write: if false;
+      match /entries/{uid} { allow read: if signedIn(); allow write: if false; }
+    }
+
+    match /leaderboardEvents/{gameId} { allow read, write: if false; }
+
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.reporterUid == request.auth.uid
+        && isGameMember(request.resource.data.gameId)
+        && request.resource.data.keys().hasOnly(['id', 'gameId', 'reporterUid', 'reason', 'details', 'status', 'createdAt', 'updatedAt']);
+      allow read: if signedIn() && resource.data.reporterUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
