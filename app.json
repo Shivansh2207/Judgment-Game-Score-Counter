@@ -7,6 +7,11 @@
     "scheme": "judgmentscorekeeper",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "backgroundColor": "#0F0B1A",
+    "splash": {
+      "backgroundColor": "#0F0B1A",
+      "resizeMode": "contain"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.judgmentscorekeeper.app"
@@ -14,7 +19,7 @@
     "android": {
       "package": "com.judgmentscorekeeper.app",
       "adaptiveIcon": {
-        "backgroundColor": "#6759FF"
+        "backgroundColor": "#0F0B1A"
       }
     },
     "web": {

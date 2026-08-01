@@ -1,9 +1,61 @@
 import type { ThemePreference } from '../models';
 export { fonts } from './fonts';
 
-export const lightColors = { background: '#F7F7FC', surface: '#FFFFFF', elevated: '#FCFCFF', text: '#17162B', secondary: '#706F83', primary: '#7657FF', primarySoft: '#EEEAFE', accent: '#12B8A6', success: '#138B66', error: '#D84763', warning: '#C87818', border: '#E6E4F0' } as const;
-export const darkColors = { background: '#090A19', surface: '#131428', elevated: '#1B1C35', text: '#F8F7FF', secondary: '#ADABC2', primary: '#9A84FF', primarySoft: '#29254B', accent: '#48D7C3', success: '#54D39A', error: '#FF7085', warning: '#F4B765', border: '#292B45' } as const;
-export type ThemeColors = { [K in keyof typeof lightColors]: string };
-export const radius = { sm: 10, md: 16, lg: 22, pill: 999 } as const;
-export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
-export const themeOptions: { value: ThemePreference; label: string }[] = [{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'system', label: 'Follow system' }];
+// ─── Luxury Playing Cards Palette ───
+// Deep purple/navy bases with rich gold accents
+// Inspired by premium playing cards — elegant, immersive, dramatic
+
+export const lightColors = {
+  background: '#0F0B1A',
+  surface: '#1A1530',
+  elevated: '#241F3D',
+  text: '#F5F0FF',
+  secondary: '#9B8EC4',
+  primary: '#A78BFA',
+  primarySoft: '#2D2456',
+  accent: '#D4A843',
+  accentSoft: '#3A2E18',
+  success: '#4ADE80',
+  error: '#F87171',
+  warning: '#FBBF24',
+  border: '#2E2850',
+  gold: '#D4A843',
+  goldLight: '#E8C86A',
+  goldDark: '#B8922E',
+  cream: '#F5F0FF',
+  crimson: '#C84040',
+} as const;
+
+export const darkColors = {
+  background: '#080610',
+  surface: '#120E22',
+  elevated: '#1B1632',
+  text: '#FAF5FF',
+  secondary: '#A99BD0',
+  primary: '#B8A0FF',
+  primarySoft: '#26204A',
+  accent: '#E0B84E',
+  accentSoft: '#2E2412',
+  success: '#5AE894',
+  error: '#FF8888',
+  warning: '#FCC93B',
+  border: '#241F42',
+  gold: '#E0B84E',
+  goldLight: '#F0D070',
+  goldDark: '#C49A2A',
+  cream: '#FAF5FF',
+  crimson: '#D84848',
+} as const;
+
+export type ThemeColors = {
+  [K in keyof typeof lightColors]: string;
+};
+
+export const radius = { sm: 10, md: 14, lg: 20, pill: 999 } as const;
+export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 } as const;
+export const letterSpacing = { tight: -0.5, normal: 0, wide: 1.5, ultraWide: 3 } as const;
+export const themeOptions: { value: ThemePreference; label: string }[] = [
+  { value: 'light', label: 'Royal Night' },
+  { value: 'dark', label: 'Midnight Gold' },
+  { value: 'system', label: 'Follow system' },
+];
