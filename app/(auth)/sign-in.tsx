@@ -29,6 +29,7 @@ export default function SignInScreen() {
     <Screen>
       <AppHeader
         title="Welcome back"
+        eyebrow="PRIVATE SCORECARDS"
         subtitle="Sign in to your private games and score history."
         back
       />

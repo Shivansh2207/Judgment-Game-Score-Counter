@@ -1,9 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import {
-  AppHeader,
   Badge,
   Button,
   Card,
@@ -12,7 +11,6 @@ import {
   SkeletonRow,
 } from '../../src/components';
 import { GameListCard } from '../../src/components/GameListCard';
-import { JudgmentLogo } from '../../src/components/JudgmentLogo';
 import { useAppTheme } from '../../src/hooks/useAppTheme';
 import { useMyGames } from '../../src/hooks/useMyGames';
 import { useAuthStore } from '../../src/stores/authStore';
@@ -33,6 +31,7 @@ export default function HomeScreen() {
       ['lobby', 'active', 'awaiting_confirmation', 'disputed'].includes(game.status),
     )
     .slice(0, 3);
+  const firstName = profile?.displayName.trim().split(' ')[0] ?? 'player';
 
   return (
     <ScrollView
@@ -46,22 +45,79 @@ export default function HomeScreen() {
       }}
       style={{ backgroundColor: colors.background }}
     >
-      <AppHeader
-        title={`${greeting()}, ${profile?.displayName.split(' ')[0] ?? 'player'}`}
-        subtitle="The table is waiting."
-        right={<JudgmentLogo size={36} />}
-      />
+      <View style={{ gap: 7, paddingTop: 8 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 14,
+          }}
+        >
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text
+              style={{
+                color: colors.gold,
+                fontFamily: fonts.bold,
+                fontSize: 10,
+                letterSpacing: letterSpacing.ultraWide,
+                marginBottom: 6,
+              }}
+            >
+              JUDGMENT SCOREKEEPER
+            </Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={{
+                color: colors.cream,
+                fontFamily: fonts.extraBold,
+                fontSize: 29,
+                lineHeight: 35,
+                letterSpacing: letterSpacing.tight,
+              }}
+            >
+              {greeting()}, {firstName}.
+            </Text>
+          </View>
+          <View
+            style={{
+              width: 52,
+              height: 52,
+              borderRadius: 17,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: colors.elevated,
+              borderWidth: 1,
+              borderColor: `${colors.gold}30`,
+            }}
+          >
+            <Image accessibilityLabel="Judgment Scorekeeper logo" source={require('../../assets/app-icon.png')} style={{ width: 40, height: 40 }} />
+          </View>
+        </View>
+        <Text
+          style={{
+            color: colors.secondary,
+            fontFamily: fonts.medium,
+            fontSize: 14,
+            lineHeight: 20,
+          }}
+        >
+          Pick up a scorecard or set a fresh table.
+        </Text>
+      </View>
 
       {/* ─── Hero Card ─── */}
       <View
         style={{
           overflow: 'hidden',
           borderRadius: 24,
-          padding: 24,
-          minHeight: 240,
-          justifyContent: 'space-between',
+          padding: 22,
+          gap: 22,
           position: 'relative',
           backgroundColor: colors.primarySoft,
+          borderWidth: 1,
+          borderColor: `${colors.primary}35`,
         }}
       >
         {/* Decorative suit elements */}
@@ -84,35 +140,46 @@ export default function HomeScreen() {
           JUDGMENT SCOREKEEPER
         </Text>
 
-        <View style={{ gap: 8, maxWidth: '78%', zIndex: 1 }}>
+        <View style={{ gap: 10, maxWidth: '82%', zIndex: 1 }}>
           <Text
             style={{
               color: colors.cream,
               fontFamily: fonts.display,
-              fontSize: 40,
-              lineHeight: 46,
+              fontSize: 36,
+              lineHeight: 42,
               letterSpacing: letterSpacing.tight,
             }}
           >
-            Make your{'\n'}call.
+            Make your call.
           </Text>
           <Text
             style={{
               color: colors.secondary,
               fontFamily: fonts.medium,
               fontSize: 15,
-              lineHeight: 22,
+              lineHeight: 23,
             }}
           >
-            Set the table, call the judgments,{'\n'}and let the score tell the story.
+            Set the table, call the judgments, and let the score tell the story.
           </Text>
         </View>
 
-        <Button
-          label="Start a scorecard"
-          icon="add-circle-outline"
-          onPress={() => router.push('/game/create')}
-        />
+        <View style={{ gap: 10, zIndex: 1 }}>
+          <Text
+            style={{
+              color: `${colors.cream}A8`,
+              fontFamily: fonts.medium,
+              fontSize: 12,
+            }}
+          >
+            Local, private, and ready in under a minute.
+          </Text>
+          <Button
+            label="Start a scorecard"
+            icon="add-circle-outline"
+            onPress={() => router.push('/game/create')}
+          />
+        </View>
       </View>
 
       {/* ─── Feature Cards ─── */}

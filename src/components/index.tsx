@@ -50,11 +50,13 @@ export function Screen({
 export function AppHeader({
   title,
   subtitle,
+  eyebrow,
   back = false,
   right,
 }: {
   title: string;
   subtitle?: string;
+  eyebrow?: string;
   back?: boolean;
   right?: ReactNode;
 }) {
@@ -69,8 +71,13 @@ export function AppHeader({
             onPress={() => router.back()}
           />
         )}
-        <View style={styles.flex}>
-          <Text style={[styles.title, { color: colors.cream }]}>{title}</Text>
+        <View style={[styles.flex, styles.headerCopy]}>
+          {eyebrow && (
+            <Text style={[styles.headerEyebrow, { color: colors.gold }]}>
+              {eyebrow}
+            </Text>
+          )}
+          <Text numberOfLines={2} ellipsizeMode="tail" style={[styles.title, { color: colors.cream }]}>{title}</Text>
           {subtitle && (
             <Text style={[styles.subtitle, { color: colors.secondary }]}>{subtitle}</Text>
           )}
@@ -79,7 +86,7 @@ export function AppHeader({
             style={[styles.headerAccent, { backgroundColor: colors.gold, opacity: 0.4 }]}
           />
         </View>
-        {right}
+        {right && <View style={styles.headerRight}>{right}</View>}
       </View>
     </View>
   );
@@ -652,30 +659,46 @@ const styles = StyleSheet.create({
 
   // Header
   header: {
-    paddingTop: 12,
-    marginBottom: 4,
+    paddingTop: 8,
+    marginBottom: 8,
   },
   headerTitleRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  headerCopy: {
+    minWidth: 0,
+    paddingTop: 2,
+  },
+  headerEyebrow: {
+    fontFamily: fonts.bold,
+    fontSize: 10,
+    letterSpacing: letterSpacing.ultraWide,
+    marginBottom: 5,
+  },
+  headerRight: {
+    marginTop: 2,
+    flexShrink: 0,
+    maxWidth: 108,
   },
   title: {
-    fontFamily: fonts.display,
-    fontSize: 32,
+    fontFamily: fonts.extraBold,
+    fontSize: 25,
+    lineHeight: 30,
     letterSpacing: letterSpacing.tight,
   },
   subtitle: {
     fontFamily: fonts.medium,
-    fontSize: 13,
-    marginTop: 2,
-    lineHeight: 19,
+    fontSize: 14,
+    marginTop: 4,
+    lineHeight: 20,
   },
   headerAccent: {
     height: 2,
     width: 40,
     borderRadius: 1,
-    marginTop: 6,
+    marginTop: 9,
   },
 
   // Button

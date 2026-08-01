@@ -25,6 +25,7 @@ export default function ForgotPasswordScreen() {
     <Screen>
       <AppHeader
         title="Reset password"
+        eyebrow="ACCOUNT HELP"
         subtitle="We'll send instructions if an account matches that email."
         back
       />

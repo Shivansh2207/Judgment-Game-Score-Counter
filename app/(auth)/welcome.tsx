@@ -1,99 +1,110 @@
+import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
-import { Button, Card, Screen, SuitIcon, SuitRow } from '../../src/components';
-import { JudgmentLogo } from '../../src/components/JudgmentLogo';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Screen } from '../../src/components';
+import { HeroCardComposition } from '../../src/components/welcome/HeroCardComposition';
 import { useAppTheme } from '../../src/hooks/useAppTheme';
+import { useThemeStore } from '../../src/stores/themeStore';
 import { fonts, letterSpacing } from '../../src/theme';
+
+function WelcomeAction({
+  label,
+  icon,
+  primary,
+  onPress,
+}: {
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  primary?: boolean;
+  onPress: () => void;
+}) {
+  const { colors } = useAppTheme();
+  const haptics = useThemeStore((state) => state.haptics);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => {
+        if (haptics) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        onPress();
+      }}
+      style={({ pressed }) => [
+        styles.action,
+        {
+          backgroundColor: primary ? colors.gold : `${colors.surface}CC`,
+          borderColor: primary ? `${colors.gold}B8` : `${colors.cream}20`,
+          opacity: pressed ? 0.86 : 1,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
+        },
+      ]}
+    >
+      <Text style={[styles.actionText, { color: primary ? colors.background : colors.cream }]}>{label}</Text>
+      <View style={[styles.actionIcon, { backgroundColor: primary ? `${colors.background}18` : `${colors.cream}0D` }]}>
+        <Ionicons name={icon} size={18} color={primary ? colors.background : colors.gold} />
+      </View>
+    </Pressable>
+  );
+}
+
+function FeatureStrip({ colors }: { colors: ReturnType<typeof useAppTheme>['colors'] }) {
+  const features: { icon: keyof typeof Ionicons.glyphMap; label: string }[] = [
+    { icon: 'flash-outline', label: 'Fast setup' },
+    { icon: 'stats-chart-outline', label: 'Live scoring' },
+    { icon: 'trophy-outline', label: 'Global ranks' },
+  ];
+  return (
+    <View style={[styles.featureStrip, { borderColor: `${colors.cream}14`, backgroundColor: `${colors.surface}80` }]}>
+      {features.map((feature, index) => (
+        <View key={feature.label} style={styles.featureItem}>
+          <Ionicons name={feature.icon} size={16} color={colors.gold} />
+          <Text style={[styles.featureLabel, { color: colors.secondary }]}>{feature.label}</Text>
+          {index < features.length - 1 && <View style={[styles.featureDivider, { backgroundColor: `${colors.cream}18` }]} />}
+        </View>
+      ))}
+    </View>
+  );
+}
 
 export default function WelcomeScreen() {
   const { colors } = useAppTheme();
+  const insets = useSafeAreaInsets();
   return (
-    <Screen contentStyle={styles.content}>
-      {/* Ambient decorative glow */}
-      <View style={[styles.topGlow, { backgroundColor: `${colors.primary}10` }]} />
+    <Screen contentStyle={{ ...styles.content, paddingTop: Math.max(12, insets.top + 8), paddingBottom: Math.max(20, insets.bottom + 16) }}>
+      <View style={[styles.backgroundGlow, { backgroundColor: `${colors.primary}15` }]} />
+      <View style={[styles.backgroundGoldGlow, { backgroundColor: `${colors.gold}08` }]} />
 
-      <View style={styles.hero}>
-        {/* Royal Spade Logo */}
-        <View style={styles.logoContainer}>
-          <View
-            style={[
-              styles.logoRing,
-              {
-                borderColor: `${colors.gold}25`,
-                backgroundColor: `${colors.gold}08`,
-              },
-            ]}
-          >
-            <View style={styles.logoInner}>
-              <JudgmentLogo size={100} showCard />
-            </View>
-          </View>
+      <View style={styles.header}>
+        <View style={[styles.logoTile, { backgroundColor: `${colors.surface}E8`, borderColor: `${colors.gold}38` }]}>
+          <Image accessibilityLabel="Judgment Scorekeeper logo" source={require('../../assets/app-icon.png')} style={styles.logoImage} />
         </View>
-
-        {/* Brand */}
-        <View style={styles.brandRow}>
-          <Text
-            style={[styles.brandTitle, { color: colors.cream }]}
-          >
-            Judgment
-          </Text>
-          <Text style={[styles.brandSub, { color: colors.gold }]}>
-            Scorekeeper
-          </Text>
+        <View style={styles.brandCopy}>
+          <Text style={[styles.brandLabel, { color: colors.gold }]}>JUDGMENT</Text>
+          <Text style={[styles.brandName, { color: colors.cream }]}>Scorekeeper</Text>
         </View>
-
-        {/* Tagline */}
-        <Text
-          style={[styles.tagline, { color: colors.secondary }]}
-        >
-          Keep score. Call your judgment. Rule the table.
-        </Text>
-
-        {/* Ornamental suit divider */}
-        <View style={styles.ornamentalRow}>
-          <View
-            style={[
-              styles.ornamentalLine,
-              { backgroundColor: `${colors.gold}20` },
-            ]}
-          />
-          <View style={styles.ornamentalSuits}>
-            <SuitIcon suit="heart" size={14} color={colors.gold} />
-            <Text
-              style={{
-                color: colors.gold,
-                fontSize: 16,
-                marginHorizontal: 6,
-              }}
-            >
-              ♛
-            </Text>
-            <SuitIcon suit="spade" size={14} color={colors.gold} />
-          </View>
-          <View
-            style={[
-              styles.ornamentalLine,
-              { backgroundColor: `${colors.gold}20` },
-            ]}
-          />
+        <View style={[styles.readyPill, { backgroundColor: `${colors.success}12`, borderColor: `${colors.success}35` }]}>
+          <View style={[styles.readyDot, { backgroundColor: colors.success }]} />
+          <Text style={[styles.readyText, { color: colors.success }]}>READY</Text>
         </View>
       </View>
 
-      {/* Actions */}
+      <HeroCardComposition colors={colors} />
+
+      <View style={styles.message}>
+        <Text style={[styles.headline, { color: colors.cream }]}>Call it.{`\n`}Track it.{`\n`}<Text style={{ color: colors.gold }}>Win the table.</Text></Text>
+        <Text style={[styles.supporting, { color: colors.secondary }]}>Judgments, hukum, rounds and scores—{`\n`}handled while you stay in the game.</Text>
+      </View>
+
+      <FeatureStrip colors={colors} />
+
       <View style={styles.actions}>
-        <Button
-          label="Create account"
-          onPress={() => router.push('/(auth)/sign-up')}
-        />
-        <Button
-          label="Sign in"
-          variant="secondary"
-          onPress={() => router.push('/(auth)/sign-in')}
-        />
-        <Text style={[styles.note, { color: colors.secondary }]}>
-          For the physical card game. No virtual cards, betting, or gambling.
-        </Text>
-        <SuitRow size={20} />
+        <WelcomeAction label="Get started" icon="arrow-forward" primary onPress={() => router.push('/(auth)/sign-up')} />
+        <WelcomeAction label="I already have an account" icon="log-in-outline" onPress={() => router.push('/(auth)/sign-in')} />
+        <View style={styles.trustRow}>
+          <Ionicons name="shield-checkmark-outline" size={15} color={colors.secondary} />
+          <Text style={[styles.trustText, { color: colors.secondary }]}>Secure accounts · Private games · No betting</Text>
+        </View>
       </View>
     </Screen>
   );
@@ -101,91 +112,159 @@ export default function WelcomeScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    flex: 1,
-    minHeight: 780,
-    justifyContent: 'space-between',
-    paddingTop: 60,
+    flexGrow: 1,
+    minHeight: 720,
+    width: '100%',
+    maxWidth: 460,
+    alignSelf: 'center',
+    paddingHorizontal: 22,
+    gap: 12,
+    position: 'relative',
+    overflow: 'hidden',
   },
-  topGlow: {
+  backgroundGlow: {
     position: 'absolute',
-    top: -100,
-    left: '15%',
-    right: '15%',
-    height: 300,
-    borderRadius: 200,
-    opacity: 0.6,
+    width: 360,
+    height: 360,
+    borderRadius: 240,
+    top: -170,
+    left: '12%',
   },
-  hero: {
+  backgroundGoldGlow: {
+    position: 'absolute',
+    width: 260,
+    height: 200,
+    borderRadius: 180,
+    bottom: 0,
+    right: -120,
+  },
+  header: {
+    minHeight: 68,
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 22,
+    gap: 11,
   },
-  logoContainer: {
-    marginBottom: 8,
-  },
-  logoRing: {
-    width: 200,
-    height: 280,
-    borderRadius: 24,
-    borderWidth: 2,
+  logoTile: {
+    width: 58,
+    height: 58,
+    borderRadius: 18,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoInner: {
-    transform: [{ rotate: '-3deg' }],
+  logoImage: {
+    width: 46,
+    height: 46,
   },
-  brandRow: {
-    alignItems: 'center',
-    gap: 0,
-  },
-  brandTitle: {
-    fontSize: 46,
-    lineHeight: 48,
-    fontWeight: '900',
-    textAlign: 'center',
-    letterSpacing: letterSpacing.tight,
-    fontFamily: fonts.display,
-  },
-  brandSub: {
-    fontSize: 22,
-    lineHeight: 28,
-    fontWeight: '800',
-    textAlign: 'center',
-    letterSpacing: letterSpacing.ultraWide,
-    fontFamily: fonts.extraBold,
-    marginTop: -2,
-  },
-  tagline: {
-    fontSize: 17,
-    lineHeight: 26,
-    textAlign: 'center',
-    maxWidth: 320,
-    fontFamily: fonts.medium,
-  },
-  ornamentalRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    width: '60%',
-  },
-  ornamentalLine: {
+  brandCopy: {
     flex: 1,
-    height: 1,
+    gap: 1,
   },
-  ornamentalSuits: {
+  brandLabel: {
+    fontFamily: fonts.bold,
+    fontSize: 10,
+    letterSpacing: 2.3,
+  },
+  brandName: {
+    fontFamily: fonts.extraBold,
+    fontSize: 21,
+    lineHeight: 26,
+  },
+  readyPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  readyDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 6,
+  },
+  readyText: {
+    fontFamily: fonts.bold,
+    fontSize: 9,
+    letterSpacing: 1.1,
+  },
+  message: {
+    gap: 11,
+    paddingHorizontal: 1,
+  },
+  headline: {
+    fontFamily: fonts.extraBold,
+    fontSize: 40,
+    lineHeight: 43,
+    letterSpacing: -0.8,
+  },
+  supporting: {
+    fontFamily: fonts.medium,
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  featureStrip: {
+    minHeight: 49,
+    borderWidth: 1,
+    borderRadius: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+  },
+  featureItem: {
+    flex: 1,
+    minHeight: 34,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    position: 'relative',
+  },
+  featureDivider: {
+    position: 'absolute',
+    right: 0,
+    height: 22,
+    width: 1,
+  },
+  featureLabel: {
+    fontFamily: fonts.semibold,
+    fontSize: 9,
   },
   actions: {
-    gap: 12,
-    alignItems: 'center',
-    paddingBottom: 20,
+    gap: 11,
+    marginTop: 'auto',
   },
-  note: {
-    fontSize: 12,
-    textAlign: 'center',
-    marginTop: 8,
-    lineHeight: 18,
+  action: {
+    minHeight: 56,
+    borderRadius: 17,
+    borderWidth: 1,
+    paddingHorizontal: 17,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  actionText: {
+    fontFamily: fonts.bold,
+    fontSize: 16,
+  },
+  actionIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  trustRow: {
+    minHeight: 22,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+  },
+  trustText: {
     fontFamily: fonts.medium,
-    maxWidth: 300,
+    fontSize: 11,
+    textAlign: 'center',
   },
 });

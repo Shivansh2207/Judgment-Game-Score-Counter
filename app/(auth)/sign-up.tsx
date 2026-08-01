@@ -35,7 +35,9 @@ export default function SignUpScreen() {
     setError('');
     try {
       await registerAccount(form);
-      router.replace('/(auth)/verify-email');
+      // Email confirmation is intentionally disabled for this local-first
+      // experience. Go straight to the signed-in app after Auth succeeds.
+      router.replace('/(tabs)');
     } catch (e) {
       setError(friendlyError(e));
     } finally {
@@ -46,6 +48,7 @@ export default function SignUpScreen() {
     <Screen>
       <AppHeader
         title="Create your account"
+        eyebrow="SET UP YOUR TABLE"
         subtitle="Your games, drafts, and rating stay separate and secure."
         back
       />

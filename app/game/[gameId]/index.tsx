@@ -253,21 +253,32 @@ function ActiveGame({ gameId, game, players }: { gameId: string; game: LoadedGam
       <AppHeader title={game.name} subtitle={`Round ${game.currentRoundIndex + 1} of ${game.totalRounds}`} back right={<GameModeBadge mode={game.mode} />} />
       {cloudOffline && <OfflineDraftBanner />}
 
-      {/* Round Info Card */}
-      <Card style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 18 }}>
-        <View>
-          <Text style={{ color: colors.gold, fontSize: 11, fontWeight: '800', letterSpacing: letterSpacing.ultraWide }}>CARDS THIS ROUND</Text>
-          <Text style={{ color: colors.cream, fontSize: 34, fontWeight: '900', marginTop: 2 }}>{cards}</Text>
-        </View>
-        <View style={{ alignItems: 'center' }}>
-          <View style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: `${colors.gold}12`, borderWidth: 1.5, borderColor: `${colors.gold}25`, alignItems: 'center', justifyContent: 'center' }}>
-            <SuitIcon suit={hukum} size={30} color={colors.gold} />
+      {/* Responsive round summary */}
+      <Card style={{ gap: 16, paddingVertical: 20 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.gold, fontFamily: fonts.bold, fontSize: 10, letterSpacing: letterSpacing.ultraWide }}>CARDS THIS ROUND</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 5 }}>
+              <Text style={{ color: colors.cream, fontFamily: fonts.extraBold, fontSize: 42, lineHeight: 46 }}>{cards}</Text>
+              <Text style={{ color: colors.secondary, fontFamily: fonts.medium, fontSize: 12 }}>cards per player</Text>
+            </View>
           </View>
-          <Text style={{ color: colors.secondary, fontSize: 11, textTransform: 'capitalize', marginTop: 6, letterSpacing: letterSpacing.wide }}>{hukum} hukum</Text>
+          <View style={{ alignItems: 'center', minWidth: 82 }}>
+            <View style={{ width: 62, height: 62, borderRadius: 20, backgroundColor: `${colors.gold}12`, borderWidth: 1.5, borderColor: `${colors.gold}45`, alignItems: 'center', justifyContent: 'center' }}>
+              <SuitIcon suit={hukum} size={34} color={colors.gold} />
+            </View>
+            <Text style={{ color: colors.secondary, fontFamily: fonts.medium, fontSize: 11, textTransform: 'capitalize', marginTop: 6 }}>{hukum} hukum</Text>
+          </View>
         </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={{ color: colors.gold, fontSize: 11, fontWeight: '800', letterSpacing: letterSpacing.ultraWide }}>JUDGMENTS</Text>
-          <Text style={{ color: total === cards ? colors.error : colors.cream, fontSize: 30, fontWeight: '900', marginTop: 2 }}>{total}</Text>
+        <View style={{ height: 1, backgroundColor: colors.border }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.secondary, fontFamily: fonts.bold, fontSize: 10, letterSpacing: letterSpacing.wide }}>JUDGMENTS CALLED</Text>
+            <View style={{ height: 6, borderRadius: 99, backgroundColor: colors.elevated, marginTop: 8, overflow: 'hidden' }}>
+              <View style={{ width: `${Math.min(100, cards ? (total / cards) * 100 : 0)}%`, height: '100%', backgroundColor: total === cards ? colors.error : colors.gold, borderRadius: 99 }} />
+            </View>
+          </View>
+          <Text style={{ color: total === cards ? colors.error : colors.cream, fontFamily: fonts.extraBold, fontSize: 24 }}>{total}<Text style={{ color: colors.secondary, fontSize: 14 }}> / {cards}</Text></Text>
         </View>
       </Card>
 
@@ -312,9 +323,15 @@ function ActiveGame({ gameId, game, players }: { gameId: string; game: LoadedGam
         />
       )}
       {error && <Text style={{ color: cloudOffline ? colors.warning : colors.error, textAlign: 'center' }}>{error}</Text>}
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Button label="Scoreboard" variant="ghost" onPress={() => router.push(`/game/${gameId}/scoreboard`)} style={{ flex: 1 }} />
-        <Button label="Round history" variant="ghost" onPress={() => router.push(`/game/${gameId}/history`)} style={{ flex: 1 }} />
+      <View style={{ flexDirection: 'row', gap: 10, marginTop: 2 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Open scoreboard" onPress={() => router.push(`/game/${gameId}/scoreboard`)} style={{ flex: 1, minHeight: 52, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
+          <Ionicons name="podium-outline" size={17} color={colors.primary} />
+          <Text style={{ color: colors.cream, fontFamily: fonts.semibold, fontSize: 12 }}>Scoreboard</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Open round history" onPress={() => router.push(`/game/${gameId}/history`)} style={{ flex: 1, minHeight: 52, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
+          <Ionicons name="time-outline" size={17} color={colors.primary} />
+          <Text style={{ color: colors.cream, fontFamily: fonts.semibold, fontSize: 12 }}>Round history</Text>
+        </Pressable>
       </View>
       {localGame && <Button label="Delete incomplete game" variant="danger" onPress={deleteGame} />}
     </ScrollView>
@@ -346,23 +363,23 @@ function PremiumJudgmentEntry({ colors, order, activeId, playerName, activePosit
       </View>
 
       {/* Player Card */}
-      <Card style={{ alignItems: 'center', gap: 10, overflow: 'hidden', borderColor: `${colors.gold}30`, paddingVertical: 28 }}>
+      <Card style={{ alignItems: 'center', gap: 11, overflow: 'hidden', borderColor: `${colors.gold}30`, paddingVertical: 24, paddingHorizontal: 20 }}>
         <View style={{ position: 'absolute', width: 140, height: 140, borderRadius: 70, backgroundColor: `${colors.gold}10`, top: -60, right: -40 }} />
-        <PlayerAvatar name={playerName} size={80} />
-        <Text style={{ color: colors.cream, fontFamily: fonts.display, fontSize: 32, lineHeight: 38, textAlign: 'center' }}>{playerName}</Text>
-        <Text style={{ color: colors.secondary, fontFamily: fonts.medium }}>How many tricks are you calling?</Text>
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 3 }}>
-          <View style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: `${colors.gold}15`, borderWidth: 1, borderColor: `${colors.gold}25` }}>
-            <Text style={{ color: colors.gold, fontFamily: fonts.bold, fontSize: 12 }}>{cards} cards</Text>
+        <PlayerAvatar name={playerName} size={72} />
+        <Text style={{ color: colors.cream, fontFamily: fonts.extraBold, fontSize: 27, lineHeight: 33, textAlign: 'center' }}>{playerName}</Text>
+        <Text style={{ color: colors.secondary, fontFamily: fonts.medium, fontSize: 14 }}>How many tricks are you calling?</Text>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 3 }}>
+          <View style={{ paddingHorizontal: 13, paddingVertical: 7, borderRadius: 999, backgroundColor: `${colors.gold}15`, borderWidth: 1, borderColor: `${colors.gold}25` }}>
+            <Text style={{ color: colors.gold, fontFamily: fonts.bold, fontSize: 11 }}>{cards} cards</Text>
           </View>
-          <View style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: colors.elevated }}>
-            <Text style={{ color: total === cards ? colors.error : colors.cream, fontFamily: fonts.bold, fontSize: 12 }}>total: {total}</Text>
+          <View style={{ paddingHorizontal: 13, paddingVertical: 7, borderRadius: 999, backgroundColor: colors.elevated }}>
+            <Text style={{ color: total === cards ? colors.error : colors.cream, fontFamily: fonts.bold, fontSize: 11 }}>table total {total}</Text>
           </View>
         </View>
       </Card>
 
       {/* Judgment Buttons */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 9 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
         {Array.from({ length: cards + 1 }, (_, value) => {
           const disabled = value === forbidden;
           const selected = judgments[activeId] === value;
@@ -375,9 +392,11 @@ function PremiumJudgmentEntry({ colors, order, activeId, playerName, activePosit
               disabled={disabled}
               onPress={() => onSelect(value)}
               style={{
-                width: 60,
-                height: 60,
-                borderRadius: 18,
+                width: '22%',
+                height: 64,
+                minWidth: 58,
+                maxWidth: 78,
+                borderRadius: 16,
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderWidth: 1.5,
@@ -391,7 +410,9 @@ function PremiumJudgmentEntry({ colors, order, activeId, playerName, activePosit
                 elevation: selected ? 4 : 0,
               }}
             >
-              <Text style={{ color: selected ? '#0F0B1A' : disabled ? colors.error : colors.cream, fontFamily: fonts.extraBold, fontSize: disabled ? 18 : 21 }}>{disabled ? '×' : value}</Text>
+              <View style={{ height: 30, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: selected ? '#0F0B1A' : disabled ? colors.error : colors.cream, fontFamily: fonts.extraBold, fontSize: disabled ? 17 : 22 }}>{disabled ? '×' : value}</Text>
+              </View>
             </Pressable>
           );
         })}
@@ -414,29 +435,38 @@ function ResultEntry({ colors, order, players, judgments, results, onResult, onE
   return (
     <>
       <SectionTitle>Round results</SectionTitle>
-      <Card style={{ gap: 12 }}>
+      <Card style={{ gap: 0, paddingVertical: 8 }}>
         {order.map((id, index) => {
           const player = players[id]!;
           const result = results[id];
           return (
-            <View key={id} style={{ gap: 8, paddingBottom: 12, borderBottomWidth: index === order.length - 1 ? 0 : 1, borderBottomColor: colors.border }}>
+            <View key={id} style={{ gap: 11, paddingVertical: 15, borderBottomWidth: index === order.length - 1 ? 0 : 1, borderBottomColor: colors.border }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <PlayerAvatar name={player.displayName} size={38} />
+                <PlayerAvatar name={player.displayName} size={42} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colors.cream, fontWeight: '900' }}>{player.displayName}</Text>
                   <Text style={{ color: colors.secondary, fontSize: 12 }}>Judgment {judgments[id]} · {result ? `${scoreJudgment(judgments[id]!, result)} points` : 'Choose result'}</Text>
                 </View>
+                {result && <Badge label={result === 'made' ? 'MADE' : 'BUSTED'} tone={result === 'made' ? 'success' : 'error'} />}
               </View>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Button label="Made judgment" variant={result === 'made' ? 'primary' : 'secondary'} onPress={() => onResult(id, 'made')} style={{ flex: 1 }} />
-                <Button label="Busted" variant={result === 'busted' ? 'danger' : 'secondary'} onPress={() => onResult(id, 'busted')} style={{ flex: 1 }} />
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <Pressable onPress={() => onResult(id, 'made')} style={{ flex: 1, minHeight: 58, borderRadius: 16, paddingHorizontal: 12, borderWidth: 1.5, borderColor: result === 'made' ? colors.success : colors.border, backgroundColor: result === 'made' ? `${colors.success}15` : colors.elevated, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
+                  <Ionicons name="checkmark-circle-outline" size={20} color={result === 'made' ? colors.success : colors.secondary} />
+                  <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: result === 'made' ? colors.success : colors.cream, fontFamily: fonts.bold, fontSize: 13 }}>Made it</Text>
+                </Pressable>
+                <Pressable onPress={() => onResult(id, 'busted')} style={{ flex: 1, minHeight: 58, borderRadius: 16, paddingHorizontal: 12, borderWidth: 1.5, borderColor: result === 'busted' ? colors.error : colors.border, backgroundColor: result === 'busted' ? `${colors.error}15` : colors.elevated, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
+                  <Ionicons name="close-circle-outline" size={20} color={result === 'busted' ? colors.error : colors.secondary} />
+                  <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: result === 'busted' ? colors.error : colors.cream, fontFamily: fonts.bold, fontSize: 13 }}>Busted</Text>
+                </Pressable>
               </View>
             </View>
           );
         })}
       </Card>
-      <Button label="Edit judgments" variant="secondary" onPress={onEdit} />
-      <Button label={online || localGame ? 'Commit round' : 'Save offline draft'} loading={submitting} disabled={!allResults} onPress={onSubmit} />
+      <View style={{ gap: 10, marginTop: 2 }}>
+        <Button label="Edit judgments" variant="secondary" icon="create-outline" onPress={onEdit} />
+        <Button label={online || localGame ? 'Commit round' : 'Save offline draft'} icon={online || localGame ? 'checkmark-circle-outline' : 'cloud-upload-outline'} loading={submitting} disabled={!allResults} onPress={onSubmit} />
+      </View>
     </>
   );
 }

@@ -26,13 +26,7 @@ export async function registerAccount(input: { displayName: string; username: st
     // Functions are optional for the offline/local-first experience. Do not
     // delete a valid Auth account just because the callable is unavailable.
   }
-  try {
-    await sendEmailVerification(credential.user);
-    return credential.user;
-  } catch (error) {
-    await deleteUser(credential.user).catch(() => undefined);
-    throw error;
-  }
+  return credential.user;
 }
 
 export const login = (email: string, password: string) => signInWithEmailAndPassword(auth, email.trim(), password);
